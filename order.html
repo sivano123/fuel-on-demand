@@ -1,0 +1,576 @@
+<?php
+session_start();
+?>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Place Order | Fuel On</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <!-- Leaflet JS -->
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Leaflet Geocoder -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+    <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+
+
+    <style>
+        /* CURVY DESIGN OVERRIDES */
+        .dashboard-wrapper {
+            /* Ensure wrapper doesn't clip interactions */
+            overflow: visible;
+            perspective: 1000px;
+        }
+
+        .form-card.card {
+            border-radius: 40px;
+            /* Super Curvy */
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(20px);
+            background: rgba(20, 20, 20, 0.7);
+            transition: transform 3s cubic-bezier(0.1, 0.5, 0.2, 1);
+            /* Slower, smoother tilt */
+        }
+
+        .glass-input,
+        select.glass-input {
+            border-radius: 20px;
+            /* Curvy Inputs */
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-input:focus {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--primary-green);
+        }
+
+
+        /* ATTRACTIVE LOCATION BUTTON */
+        .location-btn {
+            border-radius: 50px;
+            /* Pill shape */
+            font-weight: 700;
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.2), rgba(0, 0, 0, 0.4));
+            border: 1px solid rgba(76, 175, 80, 0.5);
+            color: #fff;
+            padding: 0 25px;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(76, 175, 80, 0.1);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+        }
+
+        .location-btn:hover {
+            background: var(--primary-green);
+            color: #000;
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .location-btn i {
+            margin-right: 8px;
+        }
+
+        /* Pulse Animation for Location */
+        @keyframes pulse-green {
+            0% {
+                box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(76, 175, 80, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(76, 175, 80, 0);
+            }
+        }
+
+        .pulse-btn {
+            animation: pulse-green 2s infinite;
+        }
+
+        /* MAGNETIC BUTTON */
+        .order-btn {
+            border-radius: 25px;
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary-green), var(--dark-green));
+            transition: 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Interactive Background Canvas */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Summary Card */
+        .summary-card {
+            border-radius: 30px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Leaflet Map */
+        #map {
+            height: 250px;
+            width: 100%;
+            border-radius: 20px;
+            margin-top: 20px;
+            z-index: 100;
+            /* Ensure it's clickable */
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+            /* Hidden until location interaction */
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- INTERACTIVE BACKGROUND -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Parallax Orbs (Still want deep background) -->
+    <div class="bg-orb orb-1" style="opacity:0.3"></div>
+    <div class="bg-orb orb-2" style="opacity:0.3"></div>
+
+    <div class="dashboard-wrapper">
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-gas-pump"></i> Fuel On
+            </div>
+            <nav>
+                <a href="userhome.php">Dashboard</a>
+                <a href="order.html" class="active">Order Fuel</a>
+                <a href="myorders.php">History</a>
+                <a href="logout.php">Logout</a>
+            </nav>
+        </header>
+
+        <!-- Wide Form Card -->
+        <div class="form-card card" id="tiltCard"
+            style="opacity:1; animation: fadeInUp 0.8s ease-out; max-width: 1100px; padding: 40px;">
+
+            <div
+                style="text-align: left; margin-bottom: 30px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 25px; display: flex; align-items: center; gap: 20px;">
+                <div
+                    style="width: 60px; height: 60px; background: rgba(255,255,255,0.05); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(76,175,80,0.2);">
+                    <i class="fa-solid fa-fire-burner" style="font-size: 28px; color: var(--primary-green);"></i>
+                </div>
+                <div>
+                    <h2 style="margin: 0; font-size: 28px; font-weight: 700;">Place Order</h2>
+                    <p style="margin: 5px 0 0 0; color: rgba(255,255,255,0.5); font-size: 15px;">Experience our premium
+                        rapid delivery service.</p>
+                </div>
+            </div>
+
+            <form id="orderForm">
+
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 50px;">
+
+                    <!-- Left Column -->
+                    <div>
+                        <!-- Section 1 -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 30px;">
+                            <div class="form-group">
+                                <label style="margin-left: 10px;">Select Fuel</label>
+                                <select id="fuelType" class="glass-input" required style="height: 55px;">
+                                    <option value="" style="color:#000">Choose Type...</option>
+                                    <option value="petrol" style="color:#000">Petrol (₹102.50)</option>
+                                    <option value="diesel" style="color:#000">Diesel (₹88.20)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label style="margin-left: 10px;">Quantity (Litres)</label>
+                                <input type="number" id="quantity" class="glass-input" placeholder="1-10" min="1"
+                                    max="10" required style="height: 55px;">
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Address -->
+                        <h4 style="margin: 0 0 20px 10px; color: var(--primary-green); font-size: 16px;">Delivery
+                            Location</h4>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                            <div class="form-group"><input type="text" id="houseNo" class="glass-input"
+                                    placeholder="House No." required></div>
+                            <div class="form-group" style="grid-column: span 2;"><input type="text" id="street"
+                                    class="glass-input" placeholder="Street / Area Name" required></div>
+
+                            <div class="form-group"><input type="text" id="landmark" class="glass-input"
+                                    placeholder="Landmark" required></div>
+                            <div class="form-group"><input type="text" id="city" class="glass-input" placeholder="City"
+                                    required></div>
+                            <div class="form-group"><input type="text" id="pincode" maxlength="6" class="glass-input"
+                                    placeholder="Pincode" required></div>
+                        </div>
+
+                        <!-- Geo-Location -->
+                        <div
+                            style="background: rgba(255,255,255,0.03); padding: 15px; border-radius: 25px; margin-top: 25px; display:flex; align-items:center; gap: 15px;">
+                            <button type="button" id="getLocationBtn" class="location-btn pulse-btn"
+                                style="width: auto; height: 40px; display:flex; align-items:center;">
+                                <i class="fa-solid fa-location-dot"></i> Detect Location
+                            </button>
+                            <div style="flex:1; display:flex; gap:10px; align-items:center;">
+                                <div style="display:flex; flex-direction:column; flex:1;">
+                                    <span
+                                        style="font-size:10px; color:rgba(255,255,255,0.5); margin-left:5px;">Latitude</span>
+                                    <input type="text" id="latitude" class="glass-input" placeholder="0.0000" readonly
+                                        style="height: 40px; font-size: 13px;">
+                                </div>
+                                <div style="display:flex; flex-direction:column; flex:1;">
+                                    <span
+                                        style="font-size:10px; color:rgba(255,255,255,0.5); margin-left:5px;">Longitude</span>
+                                    <input type="text" id="longitude" class="glass-input" placeholder="0.0000" readonly
+                                        style="height: 40px; font-size: 13px;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Map Container -->
+                        <div id="map"></div>
+
+
+                    </div>
+
+                    <!-- Right Column -->
+                    <div style="display: flex; flex-direction: column; gap: 25px;">
+
+                        <div
+                            style="background: rgba(255,255,255,0.03); padding: 25px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.05);">
+                            <h4 style="margin: 0 0 20px 0; color: #fff; text-align: center;">Preferred Slot</h4>
+                            <div class="form-group" style="margin-bottom: 15px;">
+                                <input type="date" id="deliveryDate" class="glass-input" required
+                                    style="color-scheme: dark;">
+                            </div>
+                            <div class="form-group">
+                                <input type="time" id="deliveryTime" class="glass-input" min="08:00" max="21:00"
+                                    required style="color-scheme: dark;">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <input type="tel" id="mobile" maxlength="10" class="glass-input" placeholder="Mobile Number"
+                                required style="text-align: center; letter-spacing: 1px;">
+                        </div>
+
+                        <!-- Summary -->
+                        <div class="summary-card">
+                            <div
+                                style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:13px; opacity:0.7;">
+                                <span>Fuel Cost</span>
+                                <span>₹<span id="summaryPrice">0.00</span></span>
+                            </div>
+                            <div
+                                style="display:flex; justify-content:space-between; margin-bottom:20px; font-size:13px; opacity:0.7;">
+                                <span>Taxes & Fees</span>
+                                <span>₹0.00</span>
+                            </div>
+                            <div
+                                style="border-top: 1px dashed rgba(255,255,255,0.2); padding-top: 15px; display:flex; justify-content:space-between; font-size: 24px; font-weight: 700; color: var(--primary-green); margin-bottom: 20px;">
+                                <span>Total</span>
+                                <span>₹<span id="totalDisplay">0.00</span></span>
+                            </div>
+
+                            <button type="submit" class="order-btn" id="magneticBtn">
+                                <span style="position:relative; z-index:2;">Proceed to Pay <i
+                                        class="fa-solid fa-arrow-right"></i></span>
+                            </button>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </form>
+        </div>
+
+        <footer style="margin-top: 50px;">&copy; 2025 Fuel On. Premium Delivery.</footer>
+    </div>
+
+    <!-- INTERACTIVE SCRIPTS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // 1. INTERACTIVE PARTICLES (Canvas)
+            const canvas = document.getElementById('particleCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            let particlesArray;
+            let mouse = { x: null, y: null, radius: 150 };
+
+            window.addEventListener('mousemove', (event) => {
+                mouse.x = event.x;
+                mouse.y = event.y;
+
+                // Micro-tilt Effect on Card
+                const card = document.getElementById('tiltCard');
+                const x = (window.innerWidth / 2 - event.clientX) / 100;
+                const y = (window.innerHeight / 2 - event.clientY) / 100;
+                card.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+            });
+
+            class Particle {
+                constructor(x, y, directionX, directionY, size, color) {
+                    this.x = x; this.y = y;
+                    this.directionX = directionX; this.directionY = directionY;
+                    this.size = size; this.color = color;
+                }
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+                }
+                update() {
+                    // Check mouse collision
+                    let dx = mouse.x - this.x;
+                    let dy = mouse.y - this.y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < mouse.radius + this.size) {
+                        if (mouse.x < this.x && this.x < canvas.width - this.size * 10) {
+                            this.x += 10;
+                        }
+                        if (mouse.x > this.x && this.x > this.size * 10) {
+                            this.x -= 10;
+                        }
+                        if (mouse.y < this.y && this.y < canvas.height - this.size * 10) {
+                            this.y += 10;
+                        }
+                        if (mouse.y > this.y && this.y > this.size * 10) {
+                            this.y -= 10;
+                        }
+                    }
+                    // Move logic
+                    this.x += this.directionX;
+                    this.y += this.directionY;
+                    // Boundaries
+                    if (this.x > canvas.width || this.x < 0) this.directionX = -this.directionX;
+                    if (this.y > canvas.height || this.y < 0) this.directionY = -this.directionY;
+
+                    this.draw();
+                }
+            }
+
+            function init() {
+                particlesArray = [];
+                let numberOfParticles = (canvas.height * canvas.width) / 9000;
+                for (let i = 0; i < numberOfParticles; i++) {
+                    let size = (Math.random() * 5) + 1;
+                    let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+                    let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+                    let directionX = (Math.random() * 2) - 1; // Speed
+                    let directionY = (Math.random() * 2) - 1;
+                    let color = 'rgba(76, 175, 80, 0.4)'; // Greenish
+                    particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+                }
+            }
+
+            function animate() {
+                requestAnimationFrame(animate);
+                ctx.clearRect(0, 0, innerWidth, innerHeight);
+                for (let i = 0; i < particlesArray.length; i++) {
+                    particlesArray[i].update();
+                }
+            }
+            init();
+            animate();
+            window.addEventListener('resize', () => {
+                canvas.width = innerWidth; canvas.height = innerHeight;
+                init();
+            });
+
+
+            // 2. MAGNETIC BUTTON
+            const btn = document.getElementById('magneticBtn');
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                // Move button slightly towards mouse
+                btn.style.transform = `translate(${(x - rect.width / 2) / 3}px, ${(y - rect.height / 2) / 3}px)`;
+            });
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = 'translate(0px, 0px)';
+            });
+
+
+            // 3. FORM LOGIC (Existing logic adapted)
+            const fuelType = document.getElementById('fuelType');
+            const qty = document.getElementById('quantity');
+            const summaryPrice = document.getElementById('summaryPrice');
+            const totalDisplay = document.getElementById('totalDisplay');
+            const latitude = document.getElementById('latitude');
+            const longitude = document.getElementById('longitude');
+            const date = document.getElementById('deliveryDate');
+            const time = document.getElementById('deliveryTime');
+            const mobile = document.getElementById('mobile');
+
+            mobile.addEventListener("input", () => mobile.value = mobile.value.replace(/\D/g, ""));
+            qty.addEventListener("input", () => {
+                if (qty.value > 10) qty.value = 10;
+                if (qty.value < 1 && qty.value !== "") qty.value = 1;
+            });
+
+            function updateSummary() {
+                const type = fuelType.value;
+                const q = parseFloat(qty.value) || 0;
+                let price = 0;
+                if (type === 'petrol') price = 102.50;
+                if (type === 'diesel') price = 88.20;
+                const total = q * price;
+                summaryPrice.textContent = total.toFixed(2);
+                totalDisplay.textContent = total.toFixed(2);
+            }
+            [fuelType, qty].forEach(el => el.addEventListener('input', updateSummary));
+
+            document.getElementById('getLocationBtn').addEventListener('click', () => {
+                // 1. Show map if hidden
+                const mapDiv = document.getElementById('map');
+                if (mapDiv.style.display !== 'block') {
+                    mapDiv.style.display = 'block';
+                    // Need to resize map after showing it
+                    setTimeout(() => { map.invalidateSize(); }, 100);
+                }
+
+                // 2. Set Requested Default Location (Mar Thoma College) Immediately
+                const defLat = 8.8875826;
+                const defLng = 76.8662971;
+                updateMap(defLat, defLng);
+                latitude.value = defLat.toFixed(6);
+                longitude.value = defLng.toFixed(6);
+
+                /* 
+                   3. Real Geolocation Disabled by User Request
+                   The user wants specific coordinates (Mar Thoma College) to "hold" 
+                   without being overwritten by actual GPS detection.
+                */
+                // if (!navigator.geolocation) { ... }
+                // navigator.geolocation.getCurrentPosition(...);
+            });
+
+            /* -----------------------------------------------
+               LEAFLET MAP INTEGRATION
+            ----------------------------------------------- */
+            let map, marker;
+
+            // Default center (Mar Thoma College of Science and Technology, Ayur)
+            const defaultLat = 8.8875826;
+            const defaultLng = 76.8662971;
+
+            function initMap() {
+                map = L.map('map').setView([defaultLat, defaultLng], 15);
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap contributors'
+                }).addTo(map);
+
+                // Draggable Marker
+                marker = L.marker([defaultLat, defaultLng], { draggable: true }).addTo(map);
+
+                // Set default values in inputs
+                latitude.value = defaultLat.toFixed(6);
+                longitude.value = defaultLng.toFixed(6);
+
+                // Drag Event
+                marker.on('dragend', function (e) {
+                    const pos = marker.getLatLng();
+                    latitude.value = pos.lat.toFixed(6);
+                    longitude.value = pos.lng.toFixed(6);
+                    map.panTo(pos);
+                });
+
+                // Map Click Event (Move marker to click)
+                map.on('click', function (e) {
+                    marker.setLatLng(e.latlng);
+                    latitude.value = e.latlng.lat.toFixed(6);
+                    longitude.value = e.latlng.lng.toFixed(6);
+                });
+
+                // ADD SEARCH CONTROL
+                L.Control.geocoder({
+                    defaultMarkGeocode: false,
+                    geocoder: L.Control.Geocoder.nominatim(),
+                    placeholder: "Search city (e.g. Kollam)..."
+                })
+                    .on('markgeocode', function (e) {
+                        const lat = e.geocode.center.lat;
+                        const lng = e.geocode.center.lng;
+
+                        map.setView([lat, lng], 15);
+                        marker.setLatLng([lat, lng]);
+
+                        latitude.value = lat.toFixed(6);
+                        longitude.value = lng.toFixed(6);
+                    })
+                    .addTo(map);
+            }
+
+
+
+            function updateMap(lat, lng) {
+                if (!map) initMap();
+                map.setView([lat, lng], 15);
+                marker.setLatLng([lat, lng]);
+            }
+
+
+            // Initialize map hidden, but ready
+            initMap();
+
+
+
+            // Submit Redirect
+            document.getElementById('orderForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const params = new URLSearchParams({
+                    fuelType: fuelType.value,
+                    quantity: qty.value,
+                    price: summaryPrice.textContent,
+                    house_no: document.getElementById('houseNo').value,
+                    street: document.getElementById('street').value,
+                    landmark: document.getElementById('landmark').value,
+                    city: document.getElementById('city').value,
+                    state: "N/A", // Simplified form doesn't have state input
+                    pincode: document.getElementById('pincode').value,
+                    mobile: mobile.value,
+                    latitude: latitude.value,
+                    longitude: longitude.value,
+                    delivery_date: date.value,
+                    delivery_time: time.value
+                });
+                window.location.href = "payment.php?" + params.toString();
+            });
+
+        });
+    </script>
+</body>
+
+</html>

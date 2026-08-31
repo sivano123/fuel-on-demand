@@ -1,0 +1,301 @@
+/* ============================
+   GLOBAL & COLORS (Shared)
+============================ */
+:root {
+    --primary-green: #00ea7e;
+    /* Vibrant Neon Green */
+    --dark-green: #005c2e;
+    --deep-bg: #0c1812;
+    --glass-white: rgba(255, 255, 255, 0.95);
+    --glass-dark: rgba(0, 20, 10, 0.7);
+    --text-dark: #1a1a1a;
+    --gradient-main: linear-gradient(135deg, #0f3443 0%, #34e89e 100%);
+    --gradient-btn: linear-gradient(to right, #11998e, #38ef7d);
+}
+
+body {
+    font-family: "Poppins", sans-serif;
+    background: #f4fdf7;
+    /* Light mint background */
+    color: #333;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    overflow-x: hidden;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+    transition: 0.3s;
+}
+
+/* ============================
+   MODERN FLOATING NAVBAR
+============================ */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 90%;
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 12px 40px;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+    position: sticky;
+    top: 20px;
+    z-index: 1000;
+    transition: all 0.3s ease;
+}
+
+/* Spotlight Effect on Navbar */
+.navbar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 50px;
+    background: radial-gradient(800px circle at var(--x) var(--y), rgba(0, 234, 126, 0.15), transparent 40%);
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.navbar:hover::before {
+    opacity: 1;
+}
+
+/* Scrolled state */
+.navbar.scrolled {
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 15px 40px rgba(0, 234, 126, 0.1);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    font-size: 24px;
+    font-weight: 800;
+    color: #0b4a2b;
+    letter-spacing: -0.5px;
+}
+
+.logo-icon {
+    margin-right: 8px;
+    font-size: 22px;
+    background: linear-gradient(135deg, #00b359, #00ea7e);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 4px rgba(0, 234, 126, 0.2));
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    position: relative;
+    background: rgba(0, 0, 0, 0.03);
+    /* Subtle track */
+    padding: 5px;
+    border-radius: 40px;
+}
+
+.nav-links a {
+    padding: 10px 25px;
+    font-weight: 600;
+    color: #555;
+    border-radius: 30px;
+    font-size: 15px;
+    transition: color 0.3s ease;
+    position: relative;
+    z-index: 1;
+    margin-left: 0;
+    text-decoration: none;
+}
+
+/* Sliding Indicator (Lava Lamp) */
+.nav-indicator {
+    position: absolute;
+    top: 5px;
+    /* match padding of container */
+    left: 5px;
+    height: calc(100% - 10px);
+    background: white;
+    border-radius: 30px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    z-index: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.nav-links a:hover,
+.nav-links .active {
+    color: #0b4a2b;
+}
+
+/* ============================
+   LOGIN DROPDOWN
+============================ */
+.login-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.login-btn {
+    margin-left: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    color: white;
+    background: var(--gradient-btn);
+    padding: 10px 24px;
+    border-radius: 30px;
+    box-shadow: 0 4px 15px rgba(56, 239, 125, 0.3);
+    transition: 0.3s;
+}
+
+.login-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(56, 239, 125, 0.5);
+}
+
+.login-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 140%;
+    background: white;
+    min-width: 220px;
+    border-radius: 16px;
+    padding: 15px;
+    box-shadow: 0 15px 40px rgba(0, 50, 20, 0.15);
+    border: 1px solid rgba(0, 234, 126, 0.1);
+    opacity: 0;
+    transform: translateY(-10px);
+    animation: fadeInMenu 0.3s forwards;
+    z-index: 200;
+}
+
+.login-dropdown:hover .login-menu {
+    display: block;
+}
+
+@keyframes fadeInMenu {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.login-menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    border-radius: 10px;
+    color: #333;
+    margin-bottom: 5px;
+    font-weight: 500;
+    margin-left: 0;
+}
+
+.login-menu a:hover {
+    background: #edfff5;
+    color: #00b359;
+}
+
+.login-menu a i {
+    width: 20px;
+    text-align: center;
+    color: var(--primary-green);
+}
+
+/* ============================
+   MOUSE EFFECTS & 3D UTILS
+============================ */
+.tilt-card {
+    transform-style: preserve-3d;
+    transform: perspective(1000px);
+}
+
+.tilt-card>* {
+    transform: translateZ(20px);
+}
+
+.magnetic-btn {
+    transition: transform 0.1s linear;
+    display: inline-block;
+}
+
+/* ============================
+   FOOTER
+============================ */
+footer {
+    background: #052e16;
+    color: #a7f3d0;
+    text-align: center;
+    padding: 30px 0;
+    margin-top: auto;
+    font-weight: 300;
+}
+
+/* ============================
+   PREMIUM ALERT
+============================ */
+.premium-popup {
+    background: rgba(10, 40, 25, 0.95) !important;
+    backdrop-filter: blur(20px) !important;
+    border: 1px solid rgba(0, 234, 126, 0.3) !important;
+    border-radius: 20px !important;
+    padding: 40px !important;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6) !important;
+}
+
+.premium-title {
+    color: white !important;
+    font-size: 28px !important;
+    font-weight: 800 !important;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.premium-html-content {
+    color: #d1fae5 !important;
+    font-size: 16px !important;
+    margin-top: 10px;
+}
+
+.premium-confirm-btn {
+    background: linear-gradient(135deg, #00b359, #00ea7e) !important;
+    color: #052e16 !important;
+    font-weight: 800 !important;
+    padding: 14px 35px !important;
+    border-radius: 50px !important;
+    box-shadow: 0 10px 30px rgba(0, 234, 126, 0.3) !important;
+    border: none !important;
+}
+
+.premium-cancel-btn {
+    background: transparent !important;
+    color: #6ee7b7 !important;
+    border: 1px solid rgba(0, 234, 126, 0.2) !important;
+    border-radius: 50px !important;
+    padding: 12px 25px !important;
+}
+
+.premium-cancel-btn:hover {
+    background: rgba(0, 234, 126, 0.1) !important;
+    color: white !important;
+}

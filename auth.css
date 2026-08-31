@@ -1,0 +1,411 @@
+/* auth.css - Premium Split-Screen Redesign */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #05160f, #1b5e20);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* -----------------------------------------------------------
+   Animated Background Bubbles
+----------------------------------------------------------- */
+.bubbles {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bubbles li {
+  position: absolute;
+  display: block;
+  list-style: none;
+  width: 20px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.1);
+  bottom: -150px;
+  border-radius: 50%;
+  animation: floatUp 25s linear infinite;
+}
+
+.bubbles li:nth-child(1) {
+  left: 25%;
+  width: 80px;
+  height: 80px;
+  animation-delay: 0s;
+}
+
+.bubbles li:nth-child(2) {
+  left: 10%;
+  width: 20px;
+  height: 20px;
+  animation-delay: 2s;
+  animation-duration: 12s;
+}
+
+.bubbles li:nth-child(3) {
+  left: 70%;
+  width: 20px;
+  height: 20px;
+  animation-delay: 4s;
+}
+
+.bubbles li:nth-child(4) {
+  left: 40%;
+  width: 60px;
+  height: 60px;
+  animation-delay: 0s;
+  animation-duration: 18s;
+}
+
+.bubbles li:nth-child(5) {
+  left: 65%;
+  width: 20px;
+  height: 20px;
+  animation-delay: 0s;
+}
+
+.bubbles li:nth-child(6) {
+  left: 75%;
+  width: 110px;
+  height: 110px;
+  animation-delay: 3s;
+}
+
+.bubbles li:nth-child(7) {
+  left: 35%;
+  width: 150px;
+  height: 150px;
+  animation-delay: 7s;
+}
+
+.bubbles li:nth-child(8) {
+  left: 50%;
+  width: 25px;
+  height: 25px;
+  animation-delay: 15s;
+  animation-duration: 45s;
+}
+
+.bubbles li:nth-child(9) {
+  left: 20%;
+  width: 15px;
+  height: 15px;
+  animation-delay: 2s;
+  animation-duration: 35s;
+}
+
+.bubbles li:nth-child(10) {
+  left: 85%;
+  width: 150px;
+  height: 150px;
+  animation-delay: 0s;
+  animation-duration: 11s;
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+    border-radius: 0;
+  }
+
+  100% {
+    transform: translateY(-1000px) rotate(720deg);
+    opacity: 0;
+    border-radius: 50%;
+  }
+}
+
+/* -----------------------------------------------------------
+   Split Screen Layout Container
+----------------------------------------------------------- */
+.auth-wrapper {
+  display: flex;
+  width: 100%;
+  max-width: 1200px;
+  min-height: 700px;
+  /* Force a nice height */
+  background: #fff;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+  margin: 40px;
+}
+
+/* -----------------------------------------------------------
+   Left Panel: Visual Branding
+----------------------------------------------------------- */
+.auth-visual {
+  flex: 1;
+  background: linear-gradient(135deg, #155e30, #2c7a36);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  padding: 60px;
+  overflow: hidden;
+  text-align: center;
+}
+
+/* Abstract Background Shapes */
+.auth-visual::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -20%;
+  width: 140%;
+  height: 140%;
+  background-image:
+    radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 20%),
+    radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 20%);
+  z-index: 1;
+}
+
+.auth-visual-content {
+  position: relative;
+  z-index: 2;
+  animation: slideUpFade 1s ease-out;
+}
+
+.auth-visual i {
+  font-size: 80px;
+  margin-bottom: 30px;
+  color: #6cfd7a;
+  filter: drop-shadow(0 0 15px rgba(0, 0, 0, 0.2));
+  animation: floatIcon 4s ease-in-out infinite;
+}
+
+.auth-visual h1 {
+  font-size: 42px;
+  font-weight: 800;
+  margin-bottom: 20px;
+  line-height: 1.2;
+}
+
+.auth-visual p {
+  font-size: 18px;
+  opacity: 0.9;
+  max-width: 400px;
+  line-height: 1.6;
+}
+
+/* -----------------------------------------------------------
+   Right Panel: Form Area
+----------------------------------------------------------- */
+.auth-form-container {
+  flex: 1;
+  background: #fff;
+  padding: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+}
+
+/* -----------------------------------------------------------
+   Premium Animated Home Button
+----------------------------------------------------------- */
+.stylish-home-btn {
+  position: absolute;
+  top: 25px;
+  right: 25px;
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, #155e30, #2c7a36);
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 5px 15px rgba(44, 122, 54, 0.3);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  overflow: hidden;
+  z-index: 10;
+}
+
+.stylish-home-btn i {
+  font-size: 20px;
+  transition: 0.3s;
+}
+
+.stylish-home-btn span {
+  width: 0;
+  opacity: 0;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 14px;
+  transition: 0.4s ease;
+  transform: translateX(10px);
+}
+
+.stylish-home-btn:hover {
+  width: 120px;
+  background: linear-gradient(135deg, #2c7a36, #4caf50);
+  box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+}
+
+.stylish-home-btn:hover span {
+  width: auto;
+  opacity: 1;
+  margin-left: 10px;
+  transform: translateX(0);
+}
+
+.stylish-home-btn:hover i {
+  transform: rotate(360deg);
+}
+
+.auth-form-container h2 {
+  font-size: 32px;
+  color: #333;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+
+.auth-form-container .sub-text {
+  color: #666;
+  margin-bottom: 40px;
+  font-size: 15px;
+}
+
+/* Form Elements */
+.input-group {
+  margin-bottom: 25px;
+  position: relative;
+}
+
+.input-group label {
+  display: block;
+  font-size: 14px;
+  color: #333;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 16px;
+  border: 2px solid #eee;
+  border-radius: 12px;
+  font-size: 15px;
+  outline: none;
+  background: #fcfcfc;
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+.input-group input:focus {
+  border-color: #2c7a36;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(44, 122, 54, 0.1);
+}
+
+.input-group input::placeholder {
+  color: #aaa;
+}
+
+.btn {
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(135deg, #155e30, #2c7a36);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 10px 20px rgba(44, 122, 54, 0.2);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 15px 30px rgba(44, 122, 54, 0.3);
+}
+
+.auth-link {
+  text-align: center;
+  margin-top: 30px;
+  font-size: 14px;
+  color: #666;
+}
+
+.auth-link a {
+  color: #2c7a36;
+  text-decoration: none;
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+
+.auth-link a:hover {
+  text-decoration: underline;
+}
+
+/* -----------------------------------------------------------
+   Animations
+----------------------------------------------------------- */
+@keyframes slideUpFade {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatIcon {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* -----------------------------------------------------------
+   Responsive Design
+----------------------------------------------------------- */
+@media (max-width: 900px) {
+  .auth-wrapper {
+    flex-direction: column;
+    margin: 20px;
+    min-height: auto;
+  }
+
+  .auth-visual {
+    padding: 40px 20px;
+  }
+
+  .auth-visual h1 {
+    font-size: 28px;
+  }
+
+  .auth-form-container {
+    padding: 40px 30px;
+  }
+}
